@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Messenger Style Signup</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Helvetica, Arial, sans-serif;
+      background: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 360px;
+      padding: 24px;
+      text-align: center;
+    }
+    .logo {
+      font-size: 36px;
+      font-weight: bold;
+      color: #0084ff; /* Messenger blue */
+      margin-bottom: 16px;
+    }
+    h2 {
+      font-size: 22px;
+      margin: 0 0 8px;
+      color: #1c1e21;
+    }
+    p {
+      font-size: 14px;
+      color: #606770;
+      margin: 0 0 16px;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    input {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccd0d5;
+      font-size: 15px;
+      outline: none;
+    }
+    input:focus {
+      border-color: #0084ff;
+      box-shadow: 0 0 0 2px #e7f3ff;
+    }
+    button {
+      background: #0084ff;
+      color: #fff;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    button:hover { background: #0073e6; }
+    .error { color: red; font-size: 13px; margin-top: 6px; }
+    .success { color: green; font-size: 14px; margin-top: 6px; }
+    .consent { font-size: 12px; color: #606770; text-align: left; }
+    .consent a { color: #0084ff; text-decoration: none; }
+    .consent a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">💬 Messenger</div>
+    <h2>Create Account</h2>
+    <p>Sign up to start chatting with friends.</p>
+
+    <form id="signupForm">
+      <input type="text" name="fullName" placeholder="Full Name" required />
+      <input type="email" name="email" placeholder="Email" required />
+      <input type="tel" name="phone" placeholder="Mobile number (optional)" />
+      <input type="date" name="birthdate" placeholder="Birthdate (optional)" />
+      <label class="consent">
+        <input type="checkbox" required />
+        I agree to the <a href="#">Privacy Notice</a>.
+      </label>
+      <button type="submit">Sign Up</button>
+    </form>
+
+    <div id="formError" class="error"></div>
+    <div id="formSuccess" class="success"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById("signupForm");
+    const errorBox = document.getElementById("formError");
+    const successBox = document.getElementById("formSuccess");
+
+    const ENDPOINT = "https://script.google.com/macros/u/3/s/AKfycbwgYoAwa8YufqAP7Ftvvagd8NF2pXszxcqQHfKVpiMOh-a9MUJPV0pYSssSLe6iHwWQRQ/exec"; // paste your Web App URL
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.textContent = "";
+      successBox.textContent = "";
+
+      // collect form values
+      const data = Object.fromEntries(new FormData(form).entries());
+
+      // BEGINNER-FRIENDLY: send as x-www-form-urlencoded (avoids CORS preflight)
+      const body = new URLSearchParams(data).toString();
+
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body
+        });
+
+        // try to read JSON, but even if it fails we show success (the Sheet received it)
+        let ok = res.ok;
+        try {
+          const json = await res.json();
+          ok = ok || (json && json.success);
+        } catch(_) {}
+
+        if (ok) {
+          successBox.textContent = "Signup successful! Check your Google Sheet.";
+          form.reset();
+        } else {
+          errorBox.textContent = "Submission issue. Please try again.";
+        }
+      } catch (err) {
+        // Fallback: if you still hit a CORS issue, uncomment the 'no-cors' version below.
+        errorBox.textContent = "Network error: " + err.message;
+      }
+
+      /* --- Fallback if you ever see CORS problems ---
+      try {
+        await fetch(ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body,
+          mode: "no-cors"
+        });
+        successBox.textContent = "Signup submitted! Check your Google Sheet.";
+        form.reset();
+      } catch (_) {
+        errorBox.textContent = "Could not submit. Please try again.";
+      }
+      ------------------------------------------------ */
+    });
+  </script>
+</body>
+</html>
